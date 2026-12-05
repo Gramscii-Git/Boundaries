@@ -86,6 +86,10 @@ dataset_info:
       dtype: string
     - name: region
       dtype: string
+  - name: area_km2
+    dtype: float64
+  - name: geometry
+    dtype: binary
 - config_name: natural-earth
   features: *boundary_features
 - config_name: ign-insee
@@ -201,8 +205,10 @@ Each viewer row contains:
 - shape name, aliases and SVG path;
 - reference and boundary dates where the source provides them.
 - renderer panel and native administrative parent codes where measured.
+- for the 2026 Italian sets, the source polygon in longitude and latitude (`geometry`, WKB in OGC:CRS84,
+  unsimplified) and its area in square kilometres (`area_km2`); empty for the other sets.
 
-The geometry is simplified for screen rendering. It is not suitable for legal
+The SVG path is simplified for screen rendering. It is not suitable for legal
 boundaries, cadastral work, distance measurement or area measurement.
 The Italian NUTS 2024 source polygon `ITG2D` (Sassari) is not OGC-valid.
 Its quality flag and attribution identify that source limitation; the renderer

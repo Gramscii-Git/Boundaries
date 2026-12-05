@@ -179,6 +179,36 @@ eastings and northings.
 Administrative provinces carry only their source province code and available
 vehicle registration code. Their 2026 geography is not the NUTS 2024 geography.
 
+### Italian geographic polygons
+
+The four 2026 Italian sets also have their source polygons in longitude and
+latitude, one GeoParquet file each in [`geographic/`](geographic): 7,896
+municipalities, 110 provinces, 22 regions and 5 macro-areas. They are read from
+the same `Limiti01012026_g.zip` shapefiles, unsimplified, and transformed from
+UTM zone 32N to OGC:CRS84. Each row is a drawn shape, found by its own
+identifiers in the source layer: its first alias as `code`, every alias, the
+source layer and code it was found under, its area in square kilometres
+measured in UTM zone 32N, and whether the source polygon is OGC-valid.
+
+The autonomous provinces of Bolzano and Trento are region-level shapes whose
+polygons come from the province layer, named by their NUTS codes (`ITH1` is
+province `021`, `ITH2` is province `022`). Four municipality polygons
+(`072037`, `072040`, `081019`, `087009`) are not OGC-valid in the source; they
+are kept as ISTAT publishes them and flagged. A drawn shape naming no source
+polygon, or a source polygon no shape draws, fails the build. These polygons
+measure values inside a boundary (a raster's statistics over a municipality)
+for the places the maps draw.
+
+[`italy-geographic.build.json`](italy-geographic.build.json) pins the source
+archive, its projection and the layers. To reproduce them, save the archive as
+`build/istat/2026.zip` and run:
+
+```sh
+uv sync --locked --group build
+.venv/bin/python -m scripts.geographic --spec italy-geographic.build.json \
+  --inputs build/istat --output build/geographic
+```
+
 ### Italian NUTS 3
 
 `italy-nuts3-2024.geo.json` joins all 107 province polygons in ISTAT's

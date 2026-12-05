@@ -39,7 +39,22 @@ def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _row(asset: dict, license_: dict, body: dict, shape: dict) -> dict:
+def _geographic(root: Path, asset: dict, body: dict) -> dict[str, dict]:
+    """A boundary set's geographic polygons by the code each drawn shape is named by first, when it has them: every
+    drawn shape exactly one."""
+    if "geographic" not in asset:
+        return {}
+    path = root / asset["geographic"]["file"]
+    if _digest(path) != asset["geographic"]["sha256"]:
+        raise ValueError(f"geographic asset checksum differs: {asset['geographic']['file']}")
+    held = {row["code"]: row for row in pq.read_table(path, columns=["code", "area_km2", "geometry"]).to_pylist()}
+    if set(held) != {shape["aliases"][0] for shape in body["shapes"]}:
+        raise ValueError(f"geographic polygons differ from the drawn shapes: {asset['id']}")
+    return held
+
+
+def _row(asset: dict, license_: dict, body: dict, shape: dict, geographic: dict[str, dict]) -> dict:
+    polygon = geographic.get(shape["aliases"][0], {})
     return {
         "boundary_set_id": asset["id"],
         "source_file": asset["file"],
@@ -67,6 +82,8 @@ def _row(asset: dict, license_: dict, body: dict, shape: dict) -> dict:
         "boundary_date": shape.get("boundary_date"),
         "frame_id": shape.get("frame"),
         "parent_codes": shape.get("parents"),
+        "area_km2": polygon.get("area_km2"),
+        "geometry": polygon.get("geometry"),
     }
 
 
@@ -119,8 +136,12 @@ def build(root: Path, output: Path) -> dict:
             raise ValueError(f"boundary asset shape count differs: {asset['file']}")
         license_ = manifest["licenses"][asset["license"]]
         group = license_["viewer_config"]
-        grouped[group].extend(_row(asset, license_, body, shape) for shape in body["shapes"])
+        geographic = _geographic(root, asset, body)
+        grouped[group].extend(_row(asset, license_, body, shape, geographic) for shape in body["shapes"])
         shutil.copy2(source, output / asset["file"])
+        if geographic:
+            (output / asset["geographic"]["file"]).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(root / asset["geographic"]["file"], output / asset["geographic"]["file"])
 
     release = {"schema_version": 1, "dataset_id": manifest["dataset_id"], "data_files": {}}
     for group, rows in grouped.items():

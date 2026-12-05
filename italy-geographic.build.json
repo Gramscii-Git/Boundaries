@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "source": {
+    "file": "2026.zip",
+    "url": "https://www.istat.it/storage/cartografia/confini_amministrativi/generalizzati/2026/Limiti01012026_g.zip",
+    "sha256": "b011a590656c3a3ebc297fba80726a376aa843b6f164641cf6a4a990021a81d6"
+  },
+  "projection_sha256": "10a2674d7bc43a70df19daf98d0b1deb3f5222f03659e1b4d82b395c20177cb9",
+  "source_crs": "EPSG:32632",
+  "export_crs": "OGC:CRS84",
+  "reference_date": "2026-01-01",
+  "license_id": "istat-cc-by-4.0",
+  "geoparquet_version": "1.1.0",
+  "compression": "zstd",
+  "layers": {
+    "municipality": {"member": "Com01012026_g/Com01012026_g_WGS84", "code_field": "PRO_COM_T", "digits": 6, "encoding": "utf-8"},
+    "province": {"member": "ProvCM01012026_g/ProvCM01012026_g_WGS84", "code_field": "COD_PROV", "digits": 3, "encoding": "utf-8"},
+    "region": {"member": "Reg01012026_g/Reg01012026_g_WGS84", "code_field": "COD_REG", "digits": 2, "encoding": "utf-8"},
+    "macro-area": {"member": "RipGeo01012026_g/RipGeo01012026_g_WGS84", "code_field": "COD_RIP", "digits": 1, "encoding": "utf-8"}
+  },
+  "outputs": [
+    {"boundary_set": "italy-municipalities-2026", "file": "italy-municipalities.geo.json", "layer": "municipality", "borrowed": {}},
+    {"boundary_set": "italy-provinces-2026", "file": "italy-provinces.geo.json", "layer": "province", "borrowed": {}},
+    {"boundary_set": "italy-regions-2026", "file": "italy-regions.geo.json", "layer": "region",
+     "borrowed": {"ITH1": ["province", "021"], "ITH2": ["province", "022"]}},
+    {"boundary_set": "italy-macro-areas-2026", "file": "italy-macro-areas.geo.json", "layer": "macro-area", "borrowed": {}}
+  ]
+}
