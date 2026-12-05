@@ -37,6 +37,11 @@ class HuggingFaceTests(unittest.TestCase):
             nuts = italian.filter(lambda row: row["boundary_set_id"] == "italy-nuts3-2024")
             self.assertEqual(set(nuts["vintage"]), {"2024"})
             self.assertTrue(all(row["parent_codes"] is None for row in nuts))
+            # A set drawn from a source holding its polygons carries them in longitude and latitude, and its area.
+            municipalities = italian.filter(lambda row: row["boundary_set_id"] == "italy-municipalities-2026")
+            self.assertEqual(len(municipalities), 7896)
+            self.assertTrue(all(row["geometry"] and row["area_km2"] > 0 for row in municipalities))
+            self.assertTrue(all(row["geometry"] is None and row["area_km2"] is None for row in nuts))
             census = Path(first) / "census-sections-2021"
             census.mkdir()
             geometry = Polygon([(8, 45), (8.1, 45), (8, 45.1)]).wkb

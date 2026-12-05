@@ -47,7 +47,11 @@
       "license": "istat-cc-by-4.0",
       "shapes": 5,
       "sha256": "7a7cd481b2860b8a7c232d192fdd55fa86ebb75b6a9552f568059bf49c7d4b9f",
-      "classification_field": null
+      "classification_field": null,
+      "geographic": {
+        "file": "geographic/italy-macro-areas-2026.parquet",
+        "sha256": "1cb6431a2b30c964da10b402991f96b83d595edf8a226cbe37567225c2c2bce2"
+      }
     },
     {
       "id": "italy-regions-2026",
@@ -64,7 +68,11 @@
       "license": "istat-cc-by-4.0",
       "shapes": 22,
       "sha256": "7963e74dc142126cc2807bef0be26d4117031851a08622fae9dd04c267f8ef26",
-      "classification_field": null
+      "classification_field": null,
+      "geographic": {
+        "file": "geographic/italy-regions-2026.parquet",
+        "sha256": "a6e1e077a38af4e48f3165818eee129f71286fff8c69612c1e363ce632486514"
+      }
     },
     {
       "id": "italy-provinces-2026",
@@ -80,7 +88,11 @@
       "license": "istat-cc-by-4.0",
       "shapes": 110,
       "sha256": "55360e06c666fec6541d9a975a56e707d7079c261c841075f9a31ddeece2f175",
-      "classification_field": null
+      "classification_field": null,
+      "geographic": {
+        "file": "geographic/italy-provinces-2026.parquet",
+        "sha256": "dea6add5d0f3b0e843ef94aa9d416287f3df57a841aef3abcd02ac17e4452912"
+      }
     },
     {
       "id": "italy-municipalities-2026",
@@ -95,7 +107,11 @@
       "license": "istat-cc-by-4.0",
       "shapes": 7896,
       "sha256": "c0759f670a54920772b2cafd1541717e34c17b2a44cb970d0a7f05a502673420",
-      "classification_field": null
+      "classification_field": null,
+      "geographic": {
+        "file": "geographic/italy-municipalities-2026.parquet",
+        "sha256": "21a9227a22dcd71f76c3030ddd3b87f9414fb520b5fa29ac29c58062193fcb4f"
+      }
     },
     {
       "id": "italy-municipalities-2018",

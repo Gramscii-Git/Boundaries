@@ -49,6 +49,11 @@ class DistributionTests(unittest.TestCase):
                 self.assertTrue(item["classification"])
                 self.assertTrue(item["vintage"])
                 self.assertTrue(item["identifiers"])
+                if "geographic" in item:
+                    self.assertEqual(
+                        item["geographic"]["sha256"],
+                        hashlib.sha256((root / item["geographic"]["file"]).read_bytes()).hexdigest(),
+                    )
 
     def test_historical_files_match_their_declared_inventory_and_geometry_dates(self):
         root = Path(__file__).parents[1]
