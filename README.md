@@ -389,8 +389,13 @@ To reproduce the two files, save that archive locally and run:
 ```sh
 uv sync --locked --group build
 .venv/bin/python scripts/natural_earth.py --spec natural-earth.build.json \
-  --archive ne_50m_admin_0_map_units.zip --output build/natural-earth
+  --archive ne_50m_admin_0_map_units.zip --output build/natural-earth \
+  --geographic geographic
 ```
+
+With `--geographic` it also writes `geographic/world-map-units-natural-earth-5.1.1.parquet`: each country's own
+polygons in longitude and latitude (OGC:CRS84), unprojected and unsimplified, under the aliases the drawn world names it
+by, with its area measured on the WGS84 ellipsoid.
 
 The generator verifies the archive before reading it and rejects missing,
 invalid or ambiguous identities. It never downloads or substitutes a source.

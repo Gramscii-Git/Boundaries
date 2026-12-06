@@ -235,7 +235,11 @@
       "license": "natural-earth-public-domain",
       "shapes": 247,
       "sha256": "68b225b731701c87d9b6a1db334760ed89de092f1b8b87649bedb51ae8046132",
-      "classification_field": null
+      "classification_field": null,
+      "geographic": {
+        "file": "geographic/world-map-units-natural-earth-5.1.1.parquet",
+        "sha256": "025225489b794367cd64c1084c5f0072271f4ae85f2354b2f17cbc5fce2c1d2c"
+      }
     },
     {
       "id": "italy-nuts3-2024",

@@ -17,9 +17,16 @@
     "alpha3_field": "ISO_A3_EH",
     "missing_code": "-99",
     "aliases": {
-      "GR": ["EL"],
-      "GB": ["UK"],
-      "XK": ["XKV", "KOS"]
+      "GR": [
+        "EL"
+      ],
+      "GB": [
+        "UK"
+      ],
+      "XK": [
+        "XKV",
+        "KOS"
+      ]
     },
     "group_names": {
       "AU": "Australia"
@@ -42,9 +49,20 @@
     {
       "file": "europe.geo.json",
       "projection": "EPSG:3035",
-      "frame": [2600000.0, 1350000.0, 7350000.0, 5500000.0],
+      "frame": [
+        2600000.0,
+        1350000.0,
+        7350000.0,
+        5500000.0
+      ],
       "canvas_width": 1000.0,
       "simplification_tolerance": 1500.0
     }
-  ]
+  ],
+  "geographic": {
+    "boundary_set": "world-map-units-natural-earth-5.1.1",
+    "license_id": "natural-earth-public-domain",
+    "geoparquet_version": "1.1.0",
+    "compression": "zstd"
+  }
 }
