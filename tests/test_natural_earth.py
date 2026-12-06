@@ -33,6 +33,19 @@ class NaturalEarthTests(unittest.TestCase):
                 aliases = [alias for shape in body["shapes"] for alias in shape["aliases"]]
                 self.assertEqual(len(aliases), len(set(aliases)))
 
+    def test_the_countries_polygons_are_written_in_longitude_and_latitude_under_the_drawn_aliases(self):
+        from shapely import wkb
+        from shapely.geometry import box
+
+        rows = [("IT", "ITA", "Italy", box(6.6, 35.5, 18.5, 47.1)), ("GB", "GBR", "United Kingdom", box(-8, 49.9, 1.8, 60.9))]
+        table = natural_earth._geographic(rows, self.spec["source"], self.spec["identity"], self.spec["geographic"])
+        held = {row["code"]: row for row in table.to_pylist()}
+        self.assertEqual(held["GB"]["aliases"], ["GB", "GBR", "UK"])
+        self.assertEqual(wkb.loads(held["IT"]["geometry"]).bounds, (6.6, 35.5, 18.5, 47.1))
+        self.assertTrue(1_000_000 < held["IT"]["area_km2"] < 1_300_000)
+        geo = json.loads(table.schema.metadata[b"geo"])
+        self.assertEqual(geo["columns"]["geometry"]["crs"]["id"]["code"], "CRS84")
+
     def test_archive_verification_rejects_a_different_input(self):
         with tempfile.TemporaryDirectory() as directory:
             archive = Path(directory) / "source.zip"

@@ -9,8 +9,10 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+import pyarrow as pa
+import pyarrow.parquet as pq
 import shapefile
-from pyproj import Transformer
+from pyproj import CRS, Geod, Transformer
 from shapely.geometry import box
 from shapely.geometry import shape as to_shape
 from shapely.ops import transform, unary_union
@@ -132,7 +134,7 @@ def _build(rows, source: dict, identity: dict, output: dict) -> dict:
     shapes = []
     seen = set()
     for alpha2, alpha3, name, geometry in selected:
-        values = [alpha2, alpha3, *identity["aliases"].get(alpha2, [])]
+        values = _aliases(alpha2, alpha3, identity)
         if seen.intersection(values):
             raise ValueError(f"country aliases are ambiguous: {values}")
         seen.update(values)
@@ -153,11 +155,35 @@ def _build(rows, source: dict, identity: dict, output: dict) -> dict:
     }
 
 
+def _aliases(alpha2: str, alpha3: str, identity: dict) -> list[str]:
+    return [alpha2, alpha3, *identity["aliases"].get(alpha2, [])]
+
+
+def _geographic(rows, source: dict, identity: dict, geographic: dict) -> pa.Table:
+    """Each country's own polygons in longitude and latitude, as the archive holds them (unprojected, unsimplified), under
+    the aliases the drawn world names it by, with its area measured on the WGS84 ellipsoid: a value measured inside a
+    country and the map drawing it name one place."""
+    kinds, table, ellipsoid = set(), [], Geod(ellps="WGS84")
+    for alpha2, alpha3, name, geometry in sorted(rows):
+        kinds.add(geometry.geom_type)
+        table.append({"boundary_set_id": geographic["boundary_set"], "code": alpha2, "name": name,
+                      "aliases": _aliases(alpha2, alpha3, identity),
+                      "area_km2": round(abs(ellipsoid.geometry_area_perimeter(geometry)[0]) / 1_000_000, 6),
+                      "source_geometry_valid": geometry.is_valid,
+                      "license_id": geographic["license_id"], "geometry": geometry.wkb})
+    geo = {"version": geographic["geoparquet_version"], "primary_column": "geometry",
+           "columns": {"geometry": {"encoding": "WKB", "geometry_types": sorted(kinds),
+                                    "crs": CRS.from_user_input("OGC:CRS84").to_json_dict()}}}
+    return pa.Table.from_pylist(table).replace_schema_metadata(
+        {b"geo": json.dumps(geo).encode(), b"source": json.dumps(source).encode()})
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec", required=True, type=Path)
     parser.add_argument("--archive", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--geographic", type=Path, help="the directory the countries' polygons are written to")
     args = parser.parse_args()
     spec = _load(args.spec)
     _verify_archive(args.archive, spec["source"]["sha256"])
@@ -172,6 +198,13 @@ def main() -> None:
                 (json.dumps(body, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
             )
             print(f"{target.name}: {len(body['shapes'])} shapes")
+        if args.geographic is not None:
+            geographic = spec["geographic"]
+            args.geographic.mkdir(parents=True, exist_ok=True)
+            target = args.geographic / f"{geographic['boundary_set']}.parquet"
+            pq.write_table(_geographic(rows, spec["source"], spec["identity"], geographic), target,
+                           compression=geographic["compression"])
+            print(f"{target.name}: {hashlib.sha256(target.read_bytes()).hexdigest()}")
 
 
 if __name__ == "__main__":
