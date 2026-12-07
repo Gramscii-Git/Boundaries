@@ -29,6 +29,10 @@ configs:
   data_files:
   - split: train
     path: census-sections-2021/*.parquet
+- config_name: istat-sub-municipal-areas-2021
+  data_files:
+  - split: train
+    path: sub-municipal-areas-2021/areas.parquet
 dataset_info:
 - config_name: istat
   features: &boundary_features
@@ -151,6 +155,10 @@ assets, one colour per shape.
 - `istat-census-sections-2021` contains ISTAT's 2021 census sections as
   GeoParquet, described below. ISTAT permits commercial use under CC BY 4.0
   with attribution.
+- `istat-sub-municipal-areas-2021` contains the sub-municipal areas the 2021
+  census sections carry (municipi, circoscrizioni, quartieri, zone), each the
+  union of its sections, described below. ISTAT permits commercial use under
+  CC BY 4.0 with attribution.
 - `gisco-nuts-non-commercial` contains EU NUTS 2024 levels 1–3 and Eurostat's
   statistical regions for non-EU countries, classified separately per row. Eurostat GISCO's
   source terms limit these files to non-commercial use and require the stated
@@ -243,6 +251,38 @@ above, these are full-resolution polygons for GIS use, not simplified SVG paths.
 SHA-256 digest, file digest, section count, bounding box and census totals.
 Field definitions are ISTAT's own, in the source's
 [description](https://www.istat.it/wp-content/uploads/2024/07/Descrizione-dei-dati-Basi-territoriali.pdf).
+Attribution: ISTAT, Basi territoriali 2021, CC BY 4.0.
+
+## Sub-municipal areas 2021
+
+`sub-municipal-areas-2021/areas.parquet` holds the areas inside comuni that
+ISTAT's 2021 census sections carry in `COM_ASC1`, `COM_ASC2` and `COM_ASC3`:
+1,661 areas in 75 comuni, each the union of its sections, in GeoParquet.
+
+| Level | Comuni | Areas | Residents (2021) |
+| ---: | ---: | ---: | ---: |
+| 1 | 75 | 650 | 15,477,375 |
+| 2 | 11 | 543 | 8,582,100 |
+| 3 | 5 | 468 | 4,528,469 |
+
+- `code` is ISTAT's 9-digit area code (the comune's `PRO_COM` followed by the
+  area's number), `level` its level (1 to 3), `comune` its `PRO_COM`.
+- `within` lists the areas of the level above in which its sections lie. A
+  comune's levels need not nest: Torino's level-2 areas cross its
+  circoscrizioni, so some areas list two.
+- `sections` counts its census sections; `POP21`, `FAM21`, `ABI21` and `EDI21`
+  sum theirs (residents, households, dwellings, buildings).
+- Geometry is WKB in longitude and latitude (OGC:CRS84), the union of the
+  sections' polygons at the sections' 7 decimals; every area is a valid
+  polygon or multipolygon, though 1,637 sections are not.
+- The areas carry codes, not names: ISTAT publishes their names apart.
+- Milan's 88 level-2 areas are the Comune's NIL (Nuclei d'Identità Locale, PGT
+  2030), numbered as its `ID_NIL`: 87 of the Comune's published NIL centroids
+  lie in the area of the same number, and every surface agrees within 3%.
+
+`sub-municipal-areas-2021/manifest.json` records the file's digest and each
+level's counts. The build (`scripts/sub_municipal.py`) reads the census
+sections above, each region file checked against their manifest.
 Attribution: ISTAT, Basi territoriali 2021, CC BY 4.0.
 
 ## Integrity and source
