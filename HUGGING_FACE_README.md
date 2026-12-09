@@ -29,6 +29,14 @@ configs:
   data_files:
   - split: train
     path: census-sections-2021/*.parquet
+- config_name: istat-sub-municipal-areas-2021
+  data_files:
+  - split: train
+    path: sub-municipal-areas-2021/areas.parquet
+- config_name: istat-localities-2021
+  data_files:
+  - split: train
+    path: localities-2021/localities.parquet
 dataset_info:
 - config_name: istat
   features: &boundary_features
@@ -151,6 +159,14 @@ assets, one colour per shape.
 - `istat-census-sections-2021` contains ISTAT's 2021 census sections as
   GeoParquet, described below. ISTAT permits commercial use under CC BY 4.0
   with attribution.
+- `istat-sub-municipal-areas-2021` contains the areas comuni draw inside
+  themselves for the 2021 census (municipi, circoscrizioni, quartieri, zone),
+  with their names, described below. ISTAT permits commercial use under
+  CC BY 4.0 with attribution.
+- `istat-localities-2021` contains every locality of every comune in the 2021
+  census (centri abitati, nuclei abitati, località produttive, case sparse),
+  each the union of its census sections, described below. ISTAT permits
+  commercial use under CC BY 4.0 with attribution.
 - `gisco-nuts-non-commercial` contains EU NUTS 2024 levels 1–3 and Eurostat's
   statistical regions for non-EU countries, classified separately per row. Eurostat GISCO's
   source terms limit these files to non-commercial use and require the stated
@@ -243,6 +259,72 @@ above, these are full-resolution polygons for GIS use, not simplified SVG paths.
 SHA-256 digest, file digest, section count, bounding box and census totals.
 Field definitions are ISTAT's own, in the source's
 [description](https://www.istat.it/wp-content/uploads/2024/07/Descrizione-dei-dati-Basi-territoriali.pdf).
+Attribution: ISTAT, Basi territoriali 2021, CC BY 4.0.
+
+## Sub-municipal areas 2021
+
+`sub-municipal-areas-2021/areas.parquet` holds ISTAT's
+[aree sub comunali](https://www.istat.it/notizia/basi-territoriali-e-variabili-censuarie/)
+of the 2021 census: the 1,902 areas 90 comuni draw inside themselves, at up to
+three levels, with ISTAT's own polygons, names and census counts, in GeoParquet.
+
+| Level | Comuni | Areas | Areas no section carries | Residents (2021) |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 90 | 891 | 241 | 16,391,626 |
+| 2 | 11 | 543 | 0 | 8,582,100 |
+| 3 | 5 | 468 | 0 | 4,528,469 |
+
+- `code` is ISTAT's 9-digit area code (the comune's `PRO_COM` followed by the
+  area's number), the code the census sections carry in `COM_ASC1`–`3`;
+  `level` is its level (1 to 3), `comune` its `PRO_COM`.
+- `area`, `name` and `kind` are the area's own code, name and kind as the
+  comune writes them: Duomo, a Nucleo di Identità Locale of Milan.
+- `sections` counts the census sections that carry it; `within` lists the areas
+  of the level above in which those sections lie. A comune's levels need not
+  nest: Torino's level-2 areas cross its circoscrizioni, so some areas list
+  two. The level-1 areas of the comuni whose sections carry none count none.
+- `POP21`, `FAM21`, `ABI21` and `EDI21` are ISTAT's 2021 census counts of
+  residents, households, dwellings and buildings; `SHAPE_Leng` and
+  `SHAPE_Area` are ISTAT's perimeter and area in metres, measured in UTM.
+- Geometry is WKB in longitude and latitude (OGC:CRS84), reprojected from
+  ISTAT's WGS84 UTM zone 32N and rounded to 7 decimals.
+
+`sub-municipal-areas-2021/manifest.json` records the source archive and its
+SHA-256 digest, the file's digest and each level's counts and kinds. The build
+(`scripts/sub_municipal.py`) reads ISTAT's `ASC_21.zip` and the census sections
+above, each region file checked against their manifest.
+Attribution: ISTAT, Basi territoriali 2021, CC BY 4.0.
+
+## Localities 2021
+
+`localities-2021/localities.parquet` holds ISTAT's localities of the 2021
+census: the 69,003 localities of the 7,904 comuni, each with its name, kind,
+census counts and ISTAT's point, and its polygon, the union of the census
+sections that carry it, in GeoParquet.
+
+| Kind | Localities |
+| --- | ---: |
+| centro abitato | 21,774 |
+| nucleo abitato | 36,452 |
+| località produttiva | 2,875 |
+| case sparse | 7,902 |
+
+- `code` is ISTAT's 11-digit locality code (the comune's `PRO_COM` followed by
+  the locality's number), `comune` its `PRO_COM`; `name`, `kind`, `centre`
+  (whether it is the comune's main centre) and `altitude` in metres are ISTAT's.
+- A comune's case sparse are one locality of ISTAT's list and several pieces in
+  the census sections (`LOC21_ID` 4xxxx): its row is the union of all of them.
+- `sections` counts its census sections; `POP21`, `FAM21`, `ABI21` and `EDI21`
+  are ISTAT's 2021 census counts (59,030,133 residents in all).
+- `longitude` and `latitude` are ISTAT's point for the locality; geometry is
+  WKB in longitude and latitude (OGC:CRS84), the union of its sections at the
+  sections' 7 decimals. Every ISTAT point lies inside its locality's polygon or
+  within about 200 metres of it.
+
+`localities-2021/manifest.json` records the source archive and its SHA-256
+digest, the file's digest, the counts by kind and the census total. The build
+(`scripts/localities.py`) reads ISTAT's `LocalitaPuntuali_21.zip` and the
+census sections above, each region file checked against their manifest.
 Attribution: ISTAT, Basi territoriali 2021, CC BY 4.0.
 
 ## Integrity and source

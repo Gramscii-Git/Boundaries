@@ -17,8 +17,10 @@ FIELDS = ["COD_REG", "COD_UTS", "PRO_COM", "SEZ21", "SEZ21_ID", "COD_TIPO_S", "T
           "POP21", "FAM21", "ABI21", "EDI21"]
 
 
-def region(directory: Path, code: str, sections: list[int], listed: list[int] | None = None) -> None:
-    """A regional zip with one 100 m square per section near Aosta, in UTM 32N."""
+def region(directory: Path, code: str, sections: list[int], listed: list[int] | None = None,
+           localities: dict[int, tuple[int, int]] | None = None) -> None:
+    """A regional zip with one 100 m square per section near Aosta, in UTM 32N, each in the locality
+    `localities` gives it by its kind and code, else Aosta's centre."""
     shp, shx, dbf = io.BytesIO(), io.BytesIO(), io.BytesIO()
     with shapefile.Writer(shp=shp, shx=shx, dbf=dbf, shapeType=shapefile.POLYGON) as writer:
         for name in FIELDS:
@@ -28,7 +30,8 @@ def region(directory: Path, code: str, sections: list[int], listed: list[int] | 
         for index, section in enumerate(sections):
             x, y = 370000 + 200 * index, 5070000
             writer.poly([[[x, y], [x, y + 100], [x + 100, y + 100], [x + 100, y], [x, y]]])
-            writer.record(2, 7, 7003, section, 7003 * 10**7 + section, 1, 1, 700310001, 0, 0, 0, 0, 0, 0,
+            kind, locality = (localities or {}).get(section, (1, 700310001))
+            writer.record(2, 7, 7003, section, 7003 * 10**7 + section, 1, kind, locality, 0, 0, 0, 0, 0, 0,
                           7003002 if index else 0, 0, 0, 10, 4, 5, 2, 400.0, 10000.0)
     table = "\t".join(FIELDS) + "\n" + "".join(
         f"2\t7\t7003\t{section}\t{7003 * 10**7 + section}\n" for section in (listed if listed is not None else sections))
