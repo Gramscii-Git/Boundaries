@@ -106,6 +106,16 @@ class HuggingFaceTests(unittest.TestCase):
                     len(identities),
                     sum(len(row["aliases"]) for row in rows),
                 )
+                # Natural Earth's countries carry their names in five languages; no other set has them.
+                countries = [row for row in rows if row["boundary_set_id"].startswith("europe-countries-natural-earth")]
+                self.assertTrue(all(set(row["names"]) == {"de", "en", "es", "fr", "it"} and all(row["names"].values())
+                                    for row in countries))
+                if group != "natural-earth":
+                    self.assertTrue(all(row["names"] is None for row in rows))
+            italy = next(row for row in pq.read_table(Path(first) / release["data_files"]["natural-earth"]["file"])
+                         .to_pylist() if row["name"] == "Italy")
+            self.assertEqual(italy["names"],
+                             {"de": "Italien", "en": "Italy", "es": "Italia", "fr": "Italie", "it": "Italia"})
 
     def test_publication_configuration_requires_explicit_safe_paths(self):
         good={'readme':'HUGGING_FACE_README.md','documents':['LICENSE'],

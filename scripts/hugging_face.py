@@ -77,6 +77,7 @@ def _row(asset: dict, license_: dict, body: dict, shape: dict, geographic: dict[
         "outside_codes": body.get("outside"),
         "partially_clipped_codes": body.get("partially_clipped"),
         "name": shape["name"],
+        "names": shape.get("names"),
         "aliases": shape["aliases"],
         "svg_path": shape["d"],
         "boundary_date": shape.get("boundary_date"),
