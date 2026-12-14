@@ -9,6 +9,23 @@
     "member_base": "ne_50m_admin_0_map_units",
     "license": "public-domain"
   },
+  "names": {
+    "name": "Natural Earth Admin 0 - Countries",
+    "version": "5.1.1",
+    "scale": "1:50m",
+    "url": "https://naciscdn.org/naturalearth/50m/cultural/ne_50m_admin_0_countries.zip",
+    "sha256": "5fed433373581fa648920435f937d95f2d3c0200e067409c6478dcdf1b853139",
+    "member_base": "ne_50m_admin_0_countries",
+    "license": "public-domain",
+    "key_field": "ISO_A3_EH",
+    "language_name_fields": {
+      "de": "NAME_DE",
+      "en": "NAME_EN",
+      "es": "NAME_ES",
+      "fr": "NAME_FR",
+      "it": "NAME_IT"
+    }
+  },
   "identity": {
     "record_id_field": "GU_A3",
     "name_field": "NAME_EN",

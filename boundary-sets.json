@@ -217,7 +217,7 @@
       ],
       "license": "natural-earth-public-domain",
       "shapes": 68,
-      "sha256": "70cd83aa4832c9d195108cc4e2990f128052e24acb4967cb7c6691b695401d09",
+      "sha256": "23588df7c0e1d9093e950ea089f982ed35456d02d33415b39b75f4abcffe0f64",
       "classification_field": null
     },
     {
@@ -234,7 +234,7 @@
       ],
       "license": "natural-earth-public-domain",
       "shapes": 247,
-      "sha256": "68b225b731701c87d9b6a1db334760ed89de092f1b8b87649bedb51ae8046132",
+      "sha256": "7a5cb4487ecded48f121500453a7a177a1829c4a096adbcb8829a6c23b665543",
       "classification_field": null,
       "geographic": {
         "file": "geographic/world-map-units-natural-earth-5.1.1.parquet",
