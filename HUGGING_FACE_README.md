@@ -80,6 +80,18 @@ dataset_info:
     list: string
   - name: name
     dtype: string
+  - name: names
+    struct:
+    - name: de
+      dtype: string
+    - name: en
+      dtype: string
+    - name: es
+      dtype: string
+    - name: fr
+      dtype: string
+    - name: it
+      dtype: string
   - name: aliases
     list: string
   - name: svg_path
@@ -222,7 +234,9 @@ Each viewer row contains:
 - reference and boundary dates where the source provides them.
 - renderer panel and native administrative parent codes where measured.
 - for the 2026 Italian sets, the source polygon in longitude and latitude (`geometry`, WKB in OGC:CRS84,
-  unsimplified) and its area in square kilometres (`area_km2`); empty for the other sets.
+  unsimplified) and its area in square kilometres (`area_km2`); empty for the other sets;
+- for the Natural Earth countries, each country's name in German, English, Spanish, French and Italian (`names`), as
+  Natural Earth's countries archive writes it; empty for the other sets.
 
 The SVG path is simplified for screen rendering. It is not suitable for legal
 boundaries, cadastral work, distance measurement or area measurement.
