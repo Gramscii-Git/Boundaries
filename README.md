@@ -66,6 +66,10 @@ Each file is one JSON object:
 - `source` names the upstream dataset and its licence, so a file copied
   on its own still says where it came from.
 - `shapes[].name` is the official name of the place.
+- `shapes[].names`, in `europe.geo.json` and `world.geo.json`, is the
+  country's name in German, English, Spanish, French and Italian
+  (`{"it": "Germania", …}`), as Natural Earth's countries archive of the
+  same release writes it.
 - `shapes[].aliases` are the identifiers the place is known by. Match a
   row of data against any of them within the selected boundary file.
   An alias is not a crosswalk between arbitrary territorial vintages.
@@ -383,13 +387,19 @@ providers can expose independently.
 version, SHA-256, source identity fields, explicit aliases, projections,
 frames and simplification tolerances. The input archive is
 `ne_50m_admin_0_map_units.zip`, SHA-256
-`f449ec126985e5aab30aea4b439c2d9eb0c5d40bd722fc1036ad3b6477e25cdd`.
-To reproduce the two files, save that archive locally and run:
+`f449ec126985e5aab30aea4b439c2d9eb0c5d40bd722fc1036ad3b6477e25cdd`; the
+countries' names in each language come from `ne_50m_admin_0_countries.zip`
+of the same release, SHA-256
+`5fed433373581fa648920435f937d95f2d3c0200e067409c6478dcdf1b853139`, by
+alpha-3 code: the map units archive writes no translated name of a country
+made of several units, such as Belgium or the United Kingdom.
+To reproduce the two files, save both archives locally and run:
 
 ```sh
 uv sync --locked --group build
 .venv/bin/python scripts/natural_earth.py --spec natural-earth.build.json \
-  --archive ne_50m_admin_0_map_units.zip --output build/natural-earth \
+  --archive ne_50m_admin_0_map_units.zip \
+  --names-archive ne_50m_admin_0_countries.zip --output build/natural-earth \
   --geographic geographic
 ```
 
@@ -433,8 +443,8 @@ repository, not the upstream archives.
 | `europe-nuts1.geo.json` | `dae9c4d6c4341679f3942b6d2561c5b43a2aeab0bf31e3bd68e53d5f01a21a32` |
 | `europe-nuts2.geo.json` | `a823239c7af6f3c764246e186ddca6dd6302a65791c602926bd0871bb64c932c` |
 | `europe-nuts3.geo.json` | `50b916560f82825922b4108f02f15dc6485458fd091234e10be31e311769a818` |
-| `europe.geo.json` | `70cd83aa4832c9d195108cc4e2990f128052e24acb4967cb7c6691b695401d09` |
-| `world.geo.json` | `68b225b731701c87d9b6a1db334760ed89de092f1b8b87649bedb51ae8046132` |
+| `europe.geo.json` | `23588df7c0e1d9093e950ea089f982ed35456d02d33415b39b75f4abcffe0f64` |
+| `world.geo.json` | `7a5cb4487ecded48f121500453a7a177a1829c4a096adbcb8829a6c23b665543` |
 
 ```sh
 shasum -a 256 -c SHA256SUMS

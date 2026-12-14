@@ -22,6 +22,23 @@ class NaturalEarthTests(unittest.TestCase):
         self.assertEqual(source["member_base"], "ne_50m_admin_0_map_units")
         self.assertRegex(source["sha256"], r"^[0-9a-f]{64}$")
 
+    def test_build_spec_names_the_countries_from_one_exact_countries_archive_of_the_same_release(self):
+        names = self.spec["names"]
+        self.assertEqual(names["name"], "Natural Earth Admin 0 - Countries")
+        self.assertEqual(names["version"], self.spec["source"]["version"])
+        self.assertTrue(names["url"].endswith("/ne_50m_admin_0_countries.zip"))
+        self.assertRegex(names["sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(set(names["language_name_fields"]), {"de", "en", "es", "fr", "it"})
+
+    def test_every_distributed_country_is_named_in_each_language_a_country_of_several_units_too(self):
+        for output in self.spec["outputs"]:
+            with self.subTest(file=output["file"]):
+                body = json.loads((self.root / output["file"]).read_bytes())
+                self.assertTrue(all(set(shape["names"]) == {"de", "en", "es", "fr", "it"} for shape in body["shapes"]))
+                named = {shape["aliases"][0]: shape["names"]["it"] for shape in body["shapes"]}
+                # Belgium and the United Kingdom are several map units each, named only by the countries archive.
+                self.assertEqual((named["DE"], named["BE"], named["GB"]), ("Germania", "Belgio", "Regno Unito"))
+
     def test_distributed_outputs_record_the_pinned_archive_and_unique_aliases(self):
         expected = self.spec["source"]["sha256"]
         for output in self.spec["outputs"]:
@@ -37,7 +54,8 @@ class NaturalEarthTests(unittest.TestCase):
         from shapely import wkb
         from shapely.geometry import box
 
-        rows = [("IT", "ITA", "Italy", box(6.6, 35.5, 18.5, 47.1)), ("GB", "GBR", "United Kingdom", box(-8, 49.9, 1.8, 60.9))]
+        rows = [("IT", "ITA", "Italy", box(6.6, 35.5, 18.5, 47.1), {"it": "Italia"}),
+                ("GB", "GBR", "United Kingdom", box(-8, 49.9, 1.8, 60.9), {"it": "Regno Unito"})]
         table = natural_earth._geographic(rows, self.spec["source"], self.spec["identity"], self.spec["geographic"])
         held = {row["code"]: row for row in table.to_pylist()}
         self.assertEqual(held["GB"]["aliases"], ["GB", "GBR", "UK"])
